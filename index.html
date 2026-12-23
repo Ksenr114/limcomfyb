@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="边狱公司人格技能猜谜：根据所属人格、技能类别、技能名、罪孽属性、硬币数量、技能属性与关键词七维反馈，在 8 次机会内锁定神秘技能。离线可玩。">
+  <meta name="theme-color" content="#100c0d">
+  <title>边狱弗一把 · 人格技能猜谜</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171214'/%3E%3Cpath d='M32 6 52 17v20c0 12-10 18-20 22C22 55 12 49 12 37V17z' fill='%23a42e37' stroke='%23d8b16e' stroke-width='3'/%3E%3Cpath d='M32 15 42 32 32 49 22 32z' fill='none' stroke='%23f3ddb0' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23f3ddb0'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#guessInput">跳到猜测输入框</a>
+
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-book" viewBox="0 0 24 24">
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21V5.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20M8.5 7.5h7M8.5 11h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24">
+      <path d="M20 7v5h-5M4 17v-5h5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M6.1 8.2A7.2 7.2 0 0 1 19.7 10M4.3 14A7.2 7.2 0 0 0 17.9 15.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="10.8" cy="10.8" r="6.6" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="m15.8 15.8 4.4 4.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-target" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="1.9"/>
+      <circle cx="12" cy="12" r="2.4" fill="currentColor"/>
+      <path d="M12 2v5M12 17v5M2 12h5M17 12h5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-diamond" viewBox="0 0 16 16">
+      <path d="M8 1.2 14.8 8 8 14.8 1.2 8 8 1.2Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-chevron" viewBox="0 0 16 16">
+      <path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </svg>
+
+  <div class="backdrop-art" aria-hidden="true">
+    <div class="backdrop-ember"></div>
+    <div class="backdrop-veil"></div>
+    <div class="backdrop-lines"></div>
+    <div class="backdrop-grain"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" aria-label="边狱弗一把">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48">
+            <path d="M24 5 40 14v16c0 8-8 13-16 17C16 43 8 38 8 30V14L24 5Z" fill="#1c1317" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M24 11 33 24 24 37 15 24 24 11Z" fill="rgba(185,57,66,.22)" stroke="currentColor" stroke-width="1.6"/>
+            <circle cx="24" cy="24" r="3.6" fill="#f4dfb3"/>
+            <path d="M24 17v3.5M24 27.5V31M17 24h3.5M27.5 24H31" stroke="#e3c481" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-words">
+          <span class="brand-name">边狱弗一把<span class="brand-dot">.</span></span>
+          <span class="brand-sub">LIMBUS · SKILL GUESS</span>
+        </span>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-ghost" id="rulesBtn" type="button" aria-haspopup="dialog" aria-label="玩法说明">
+          <svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>
+          <span>玩法说明</span>
+        </button>
+        <button class="btn btn-ghost btn-new" id="newGameBtn" type="button" aria-label="新开一局" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>
+          <span>新开一局</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="start-screen" id="startScreen" aria-labelledby="startTitle">
+      <div class="start-panel">
+        <h1 id="startTitle">七维比对，<em>锁定技能。</em></h1>
+        <p class="start-lead">从人格技能中找出隐藏的答案。</p>
+        <div class="start-actions" id="startActions">
+          <button class="btn btn-primary btn-start" id="startBtn" type="button">开始游戏</button>
+        </div>
+        <div class="pool-chooser" id="poolChooser" hidden>
+          <p class="chooser-title" id="poolChooserTitle">选择题库</p>
+          <div class="pool-options" role="radiogroup" aria-labelledby="poolChooserTitle">
+            <button class="pool-option is-selected" type="button" role="radio" aria-checked="true" data-start-pool="easy">
+              <strong>简易版</strong>
+              <small>350 条 · 85 个人格</small>
+              <span>仅包含 Excel 中填充黄色的技能</span>
+            </button>
+            <button class="pool-option" type="button" role="radio" aria-checked="false" data-start-pool="full">
+              <strong>完全版</strong>
+              <small>913 条 · 199 个人格</small>
+              <span>包含表格中的全部技能</span>
+            </button>
+          </div>
+          <button class="btn btn-primary btn-start-confirm" id="confirmStartBtn" type="button">以简易版开始</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="game-area" id="gameArea" hidden>
+    <section class="game-card" aria-labelledby="boardTitle">
+      <h2 id="boardTitle" class="sr-only">人格技能猜测棋盘</h2>
+
+      <div class="toolbar">
+        <div class="round-status" id="roundStatus" aria-live="polite">
+          <span class="status-light" aria-hidden="true"></span>
+          <div class="status-words">
+            <strong id="statusTitle">等待第一猜</strong>
+            <span id="statusDetail">正在读取技能档案 · 共 8 次机会</span>
+          </div>
+        </div>
+        <div class="toolbar-controls">
+          <div class="control-group">
+            <span class="control-label">题库</span>
+            <div class="segmented" role="group" aria-label="选择题库版本">
+              <button class="seg-btn pool-btn is-active" type="button" data-pool="easy" aria-pressed="true">简易版<small>350 条</small></button>
+              <button class="seg-btn pool-btn" type="button" data-pool="full" aria-pressed="false">完全版<small>913 条</small></button>
+            </div>
+          </div>
+          <div class="control-group">
+            <span class="control-label">机会</span>
+            <div class="segmented guesses-set" role="group" aria-label="选择每局猜测机会">
+              <button class="seg-btn guess-count-btn" type="button" data-guesses="6" aria-pressed="false">6<small>次</small></button>
+              <button class="seg-btn guess-count-btn is-active" type="button" data-guesses="8" aria-pressed="true">8<small>次</small></button>
+              <button class="seg-btn guess-count-btn" type="button" data-guesses="10" aria-pressed="false">10<small>次</small></button>
+              <button class="seg-btn guess-count-btn" type="button" data-guesses="12" aria-pressed="false">12<small>次</small></button>
+            </div>
+          </div>
+        </div>
+        <div class="archive-meta" aria-label="当前题库信息">
+          <div class="meta-cell"><span>可玩技能</span><strong id="poolSkillCount">350</strong></div>
+          <i class="meta-divider" aria-hidden="true"></i>
+          <div class="meta-cell"><span>收录人格</span><strong id="poolIdentityCount">85</strong></div>
+        </div>
+      </div>
+
+      <div class="board-viewport" id="boardViewport" tabindex="0" aria-label="猜测记录，可横向滚动">
+        <div class="board" id="board" role="table" aria-label="技能反馈表">
+          <div class="board-head" role="row">
+            <span class="head-cell col-personality" role="columnheader"><span class="head-no">01</span>所属人格</span>
+            <span class="head-cell col-category" role="columnheader"><span class="head-no">02</span>技能类别</span>
+            <span class="head-cell col-name" role="columnheader"><span class="head-no">03</span>技能名</span>
+            <span class="head-cell col-sin" role="columnheader"><span class="head-no">04</span>罪孽属性</span>
+            <span class="head-cell col-coins" role="columnheader"><span class="head-no">05</span>硬币数量</span>
+            <span class="head-cell col-type" role="columnheader"><span class="head-no">06</span>技能属性</span>
+            <span class="head-cell col-keywords" role="columnheader"><span class="head-no">07</span>关键词</span>
+          </div>
+          <div class="board-rows" id="boardRows" role="rowgroup"></div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <div class="legend" aria-label="反馈图例">
+          <span class="legend-title">比对规则</span>
+          <span class="legend-item"><i class="swatch swatch-exact"></i>绿色 · 完全相同</span>
+          <span class="legend-item"><i class="swatch swatch-close"></i>黄色 · 部分命中</span>
+          <span class="legend-item"><i class="swatch swatch-miss"></i>灰色 · 不符</span>
+          <span class="legend-note"><svg aria-hidden="true"><use href="#i-diamond"/></svg>同人不同人格 / 关键词有交集时标黄 · 不提示大小或方向</span>
+        </div>
+
+        <div class="play-area" id="playArea">
+          <form class="guess-form" id="guessForm" novalidate autocomplete="off" aria-label="提交技能猜测">
+            <div class="combo" id="combo">
+              <span class="combo-icon" aria-hidden="true"><svg class="icon"><use href="#i-search"/></svg></span>
+              <input
+                class="guess-input"
+                id="guessInput"
+                name="guess"
+                type="text"
+                inputmode="text"
+                maxlength="80"
+                placeholder="搜索技能名 / 技能类别 / 所属人格，例如：偏折、二协、血魔"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="guessList"
+                aria-activedescendant=""
+                aria-describedby="inputMessage"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+              >
+              <kbd class="combo-kbd" id="comboKbd" aria-hidden="true">ENTER</kbd>
+              <ul class="combo-list" id="guessList" role="listbox" aria-label="技能候选" hidden></ul>
+            </div>
+            <button class="btn btn-primary btn-submit" id="submitBtn" type="submit">
+              <span>提交猜测</span>
+              <svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>
+            </button>
+          </form>
+          <p class="input-message" id="inputMessage" role="status" aria-live="polite">可按技能名、类别、人格搜索；支持「二协会 / 二协」等协会别名及「血魔」联想，空格组合条件。</p>
+        </div>
+
+        <div class="result" id="resultPanel" hidden></div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span class="footer-brand">LIMBUS <span>/</span> SKILL GUESS</span>
+      <span class="footer-meta" id="footerQuality">简易版 350 条 · 完全版 913 条</span>
+    </footer>
+    </div>
+  </main>
+
+  <!-- 玩法说明 -->
+  <div class="modal-root" id="rulesModal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="rulesTitle" aria-describedby="rulesLead">
+      <div class="modal-head">
+        <div>
+          <p class="modal-kicker">FIELD MANUAL <span>/</span> 推理须知</p>
+          <h2 id="rulesTitle">七维比对，锁定技能</h2>
+        </div>
+        <button class="icon-btn" id="rulesCloseBtn" type="button" aria-label="关闭玩法说明">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-lead" id="rulesLead">系统从所选题库随机选出一条技能。每次提交会逐项告诉你哪些维度与答案相同、哪些不符。所属人格属于同一个人但不是同一个人格时标黄；关键词有相同项但未全同时标黄；其余只有绿 / 灰，没有方向箭头。<strong>在所选难度的机会内（6 / 8 / 10 / 12 次，默认 8 次）猜中即获胜。</strong></p>
+
+        <div class="rule-legend">
+          <div class="rule-tone rule-tone-exact"><span class="tone-sample">相同</span><div><strong>绿色 · 完全一致</strong><p>该维度与答案相同。</p></div></div>
+          <div class="rule-tone rule-tone-close"><span class="tone-sample">部分</span><div><strong>黄色 · 部分命中</strong><p>同一人的不同人格；或关键词至少共享一个相同项但集合不完全一致。</p></div></div>
+          <div class="rule-tone rule-tone-miss"><span class="tone-sample">不符</span><div><strong>灰色 · 不一致</strong><p>不符，或关键词完全没有交集；不提示大小或方向。</p></div></div>
+        </div>
+
+        <h3 class="modal-subtitle">七个验证维度</h3>
+        <div class="rule-table-wrap">
+          <table class="rule-table">
+            <thead><tr><th>维度</th><th>怎样才算绿色</th></tr></thead>
+            <tbody>
+              <tr><th>所属人格</th><td><strong>绿：</strong>猜测与答案来自同一个人格。<strong>黄：</strong>属于同一个人（罪人）的不同人格，例如猜「W公司3级清扫人员 李箱」而答案是「LCB罪人 李箱」。<strong>灰：</strong>属于不同的人。</td></tr>
+              <tr><th>技能类别</th><td>一技能、二技能、三技能、守备等类别完全相同。</td></tr>
+              <tr><th>技能名</th><td>技能名称完全相同。不同人格可能拥有同名技能（例如多个「防御」），因此必须整条记录一致才算获胜。</td></tr>
+              <tr><th>罪孽属性</th><td>暴怒、色欲、怠惰、暴食、忧郁、傲慢、嫉妒等属性完全相同。</td></tr>
+              <tr><th>硬币数量</th><td>数量完全相等才为绿。只判断相等 / 不等，不会提示更多或更少。</td></tr>
+              <tr><th>技能属性</th><td>完全相同才为绿。带反击等附加属性的复合值（如「斩击、反击」）按多值集合整体比较，忽略书写顺序与分隔符差异。</td></tr>
+              <tr><th>关键词</th><td><strong>绿：</strong>关键词集合完全相同（忽略顺序、分隔符与重复项）。<strong>黄：</strong>只要包含至少一个与答案相同的关键词，但集合不完全一致。<strong>灰：</strong>与答案没有任何相同关键词。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="modal-tips">
+          <h3>搜索与推理技巧</h3>
+          <ul>
+            <li><strong>三维联想。</strong>输入技能名、技能类别或所属人格的任意片段即可找到候选，例如「偏折」「守备」「W公司」。选中候选后再提交，避免同名技能误选。</li>
+            <li><strong>协会与血魔别名。</strong>外文协会名与中文数字名互通，输入「协会」或「协」均可联想：Zwei＝二、Seven＝七、Dieci＝十、し＝四、Cinq＝五、Öufi＝十一、Девять＝九。例如「二协会」「二协」都能找到 Zwei协会；「拉·曼却领」的五个人格也都能用「血魔」找到。</li>
+            <li><strong>多个词同时满足。</strong>用空格组合条件，例如「剑契 反击」「W公司 撕裂」「山茶花 一技能」。</li>
+            <li><strong>用绿色缩小范围。</strong>同人格、同类别或同罪孽的绿色能锁定其余维度；人格黄色说明是同一个人的不同人格。</li>
+            <li><strong>关键词看黄色。</strong>答案是「呼吸法、破裂」时，猜「呼吸法、流血」、只猜「呼吸法」或只猜「破裂」都会标黄；猜「呼吸法、破裂」为绿，猜「流血」或「震颤」等无交集内容才为灰。</li>
+            <li><strong>题库与难度。</strong>点击「开始游戏」后选择题库：简易版只含 Excel 中填充黄色的技能，为默认项；完全版含全部技能。每局可选 6 / 8 / 10 / 12 次机会，默认 8 次；切换后会恢复对应组合自己的进度。</li>
+          </ul>
+        </div>
+        <p class="modal-disclaimer" id="rulesDataNote">当前题库由《技能表.xlsx》导入。人格、技能名与数值均以表格原文为准；只有尚未填写完整的记录会暂缓收录。</p>
+      </div>
+      <div class="modal-foot">
+        <span class="modal-foot-hint"><kbd>ESC</kbd> 关闭</span>
+        <button class="btn btn-primary" id="rulesDoneBtn" type="button">明白了，开始查档</button>
+      </div>
+    </section>
+  </div>
+
+  <noscript>
+    <div class="noscript">这个小游戏需要启用 JavaScript 才能运行。请在浏览器设置中允许脚本后刷新页面。</div>
+  </noscript>
+
+  <script src="js/data.js" defer></script>
+  <script src="js/core.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
